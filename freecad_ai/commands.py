@@ -11,14 +11,14 @@ import FreeCADGui as Gui
 
 
 class OpenChatCommand:
-    """Command to open/show the AI chat panel."""
+    """Command to toggle (show/hide) the AI chat panel."""
 
     def GetResources(self):
         from freecad_ai.paths import get_icon_path
         from freecad_ai.i18n import translate
         d = {
-            "MenuText": translate("OpenChatCommand", "Open AI Chat"),
-            "ToolTip": translate("OpenChatCommand", "Open the FreeCAD AI chat panel"),
+            "MenuText": translate("OpenChatCommand", "Toggle AI Chat"),
+            "ToolTip": translate("OpenChatCommand", "Show or hide the FreeCAD AI chat panel"),
         }
         icon = get_icon_path()
         if icon:
@@ -27,6 +27,13 @@ class OpenChatCommand:
 
     def Activated(self, index=0):
         from freecad_ai.ui.chat_widget import get_chat_dock
+        # If the dock already exists and is visible, hide it; otherwise show
+        # and raise it. Using create=False on the visibility check avoids
+        # creating a dock just to immediately hide it.
+        existing = get_chat_dock(create=False)
+        if existing is not None and existing.isVisible():
+            existing.hide()
+            return
         dock = get_chat_dock()
         if dock:
             dock.show()
